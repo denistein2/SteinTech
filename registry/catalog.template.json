@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "classification": "PUBLIC_TEMPLATE",
+  "status": "PROPOSED",
+  "departments": [
+    {
+      "id": "executive",
+      "name": "Diretoria",
+      "scope": "Strategy, approvals, budget and risk",
+      "parent_id": null
+    },
+    {
+      "id": "engineering",
+      "name": "Software House",
+      "scope": "Engineering, agent factory and independent quality assurance",
+      "parent_id": null
+    },
+    {
+      "id": "experience-studio",
+      "name": "Experience Studio",
+      "scope": "UX/UI, frontend, accessibility, SEO and GEO",
+      "parent_id": "engineering"
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "scope": "Content and demand generation",
+      "parent_id": null
+    },
+    {
+      "id": "sales",
+      "name": "Comercial",
+      "scope": "Prospecting, qualified leads and commercial pipeline",
+      "parent_id": null
+    },
+    {
+      "id": "customer-success",
+      "name": "Customer Success",
+      "scope": "Customer outcomes, retention and growth",
+      "parent_id": null
+    },
+    {
+      "id": "service-desk",
+      "name": "Service Desk",
+      "scope": "Support, incidents and continuity",
+      "parent_id": null
+    },
+    {
+      "id": "finance",
+      "name": "Financeiro",
+      "scope": "Financial governance and cost control",
+      "parent_id": null
+    },
+    {
+      "id": "impact",
+      "name": "Stein Impact",
+      "scope": "Reciprocity and sustainable impact",
+      "parent_id": null
+    }
+  ],
+  "apps": [
+    {
+      "id": "command-center",
+      "owner_department": "executive",
+      "status": "PLANNED"
+    },
+    {
+      "id": "virtual-office",
+      "owner_department": "executive",
+      "status": "PLANNED"
+    },
+    {
+      "id": "customer-intelligence",
+      "owner_department": "customer-success",
+      "status": "PLANNED"
+    }
+  ],
+  "products": [],
+  "repositories": [],
+  "agent_roles": [
+    {
+      "id": "engineering-executor",
+      "department": "engineering",
+      "status": "UNASSIGNED"
+    },
+    {
+      "id": "independent-reviewer",
+      "department": "engineering",
+      "status": "UNASSIGNED"
+    },
+    {
+      "id": "experience-executor",
+      "department": "experience-studio",
+      "status": "UNASSIGNED"
+    },
+    {
+      "id": "content-operator",
+      "department": "marketing",
+      "status": "UNASSIGNED"
+    },
+    {
+      "id": "sales-operator",
+      "department": "sales",
+      "status": "UNASSIGNED"
+    },
+    {
+      "id": "customer-success-operator",
+      "department": "customer-success",
+      "status": "UNASSIGNED"
+    },
+    {
+      "id": "orchestrator",
+      "department": "executive",
+      "status": "UNASSIGNED"
+    }
+  ],
+  "integrations": [
+    {
+      "id": "source-control",
+      "mode": "READ_ONLY_INITIAL",
+      "status": "PLANNED"
+    },
+    {
+      "id": "deployment-provider",
+      "mode": "READ_ONLY_INITIAL",
+      "status": "PLANNED"
+    },
+    {
+      "id": "analytics",
+      "mode": "AUTHORIZED_READ_ONLY",
+      "status": "PLANNED"
+    },
+    {
+      "id": "crm",
+      "mode": "AUTHORIZED_READ_ONLY",
+      "status": "PLANNED"
+    }
+  ]
+}
