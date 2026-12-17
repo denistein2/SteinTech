@@ -5,7 +5,7 @@ description: Executar Local Quality Gate antes do CI oficial, com evidência e i
 
 # Local Quality Gate — SteinTech
 
-Candidato v0.1, diretriz transversal de Denis em 14/12/2026. A Factory mantém o procedimento compartilhado; este overlay não altera governança, permissões ou gates locais.
+Candidato v0.2, diretriz transversal de Denis em 14/12/2026; correções autorizadas em 17/12/2026. A Factory mantém a metodologia compartilhada. Lifecycle: CANDIDATE — procedimentos para piloto expressamente autorizado, não política vigente; nem a presença do overlay nem seu merge ativam obrigação. Promoção só após piloto aplicável, revisão independente e Gate Humano. Não altera permissões nem regras locais.
 
 - Leia instruções, scripts, workflows e contratos no SHA observado; confirme testes existentes, versões, dependências e critérios de aceite.
 - Use worktree descartável, SHA verificado, usuário sem privilégio, ambiente limpo sem credenciais, dados fictícios, portas livres. Inspecione código e lifecycle antes de executar; sem sudo, .env real, banco compartilhado ou instalação não autorizada.
