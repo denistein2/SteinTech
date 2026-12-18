@@ -34,4 +34,19 @@ assert post(a, 'publish', approved=True, plan='Teste' * 10, id=i['id']).is_succe
 assert post(c, 'view').json()['plan'] == 'Teste' * 10
 assert post(o, 'view', id=i['id']).json()['plan'] == None
 assert post(a, 'renew', id=i['id']).is_success and post(c, 'view').status_code == 401
+
+# A simulação usa a sessão do cliente sem substituir a do consultor.
+sample = new('demo@example.org')
+def simulation(action, **payload):
+    return a.post('/api/' + action, json=payload, headers={'X-Stein-Demo': 'client'})
+assert simulation('view').status_code == 401
+assert simulation('login', admin=True, key=admin).status_code == 403
+assert simulation('login', email='demo@example.org', key=sample['key']).is_success
+assert simulation('view').json()['id'] == sample['id']
+assert simulation('list').status_code == 403
+assert simulation('submit', **s).is_success
+assert simulation('logout').is_success
+assert simulation('view').status_code == 401
+assert post(a, 'view', id=sample['id']).json()['answers']['notice']
+assert post(a, 'list').is_success
 print('OK')

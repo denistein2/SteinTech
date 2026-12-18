@@ -106,7 +106,9 @@ attempts = collections.defaultdict(list)
 async def api(action: str, request: Request):
     d = await request.json()
     check(isinstance(d, dict))
-    token = h(request.cookies.get('stein', ''))
+    simulated = demo and request.headers.get('x-stein-demo') == 'client'
+    cookie = 'stein_sample' if simulated else 'stein'
+    token = h(request.cookies.get(cookie, ''))
     db.execute('DELETE FROM sessions WHERE exp<=?', (now(),))
     if action == 'login':
         ip = request.client.host
@@ -114,7 +116,7 @@ async def api(action: str, request: Request):
         if len(attempts[ip]) >= 10:
             raise HTTPException(429, 'Espere dez minutos e tente novamente.')
         key = str(d.get('key', '')).strip()
-        if d.get('admin') and secrets.compare_digest(h(key), h(admin)):
+        if not simulated and d.get('admin') and secrets.compare_digest(h(key), h(admin)):
             who = 'admin'
         else:
             row = db.execute('SELECT * FROM items WHERE keyhash=? AND expires>?', (h(key), now())).fetchone()
@@ -125,7 +127,7 @@ async def api(action: str, request: Request):
         raw = secrets.token_urlsafe(32)
         db.execute('INSERT INTO sessions VALUES(?,?,?)', (h(raw), who, now() + 3600))
         r = JSONResponse({'ok': True})
-        r.set_cookie('stein', raw, httponly=True, secure=not demo, samesite='strict', max_age=3600)
+        r.set_cookie(cookie, raw, httponly=True, secure=not demo, samesite='strict', max_age=3600)
         return r
     auth = db.execute('SELECT who FROM sessions WHERE token=?', (token,)).fetchone()
     if not auth:
@@ -134,7 +136,7 @@ async def api(action: str, request: Request):
     if action == 'logout':
         db.execute('DELETE FROM sessions WHERE token=?', (token,))
         r = JSONResponse({})
-        r.delete_cookie('stein')
+        r.delete_cookie(cookie)
         return r
     if who == 'admin':
         if action == 'invite':
