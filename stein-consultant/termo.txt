@@ -1,0 +1,28 @@
+TERMO DE CONSULTORIA EM IA E ATENDIMENTO
+Prestador • {PROVIDER}
+Contato para suporte, cancelamento e privacidade • {CONTACT}
+Contratante • Pessoa identificada na ficha ou empresa que ela declara ter poderes para representar. O e-mail do convite, as respostas e as condições específicas integram este registro.
+
+1. Serviço
+Uma sessão remota de 60 minutos. Reservamos 30 minutos para perguntas e diagnóstico e 30 para orientação prática. A entrega inclui uma recomendação aplicada ao atendimento, um roteiro ou prompt quando pertinente e um plano para o cliente executar em 30 dias. O plano será registrado ao final da sessão ou em prazo acordado por escrito. Implantação, acesso a contas, integrações, licenças e suporte continuado dependem de nova contratação. Resultados dependem da operação e da execução, sem garantia de economia ou vendas.
+
+2. Pagamento e tempo adicional
+Valem as condições da sessão abaixo. Qualquer prorrogação exige aprovação expressa de duração, preço total e forma de pagamento antes do início do período extra. Sem aprovação, a sessão termina no horário previsto. O retorno após 30 dias é opcional e pago pelo preço então informado e aceito em nova contratação. Não há renovação ou cobrança automática.
+
+3. Remarcação e cancelamento
+Use o contato indicado para pedir alteração, cancelamento ou exercer direitos. A Stein confirmará o recebimento e combinará por escrito a solução, observando os direitos legais. Sem perda automática do sinal. Se a Stein não puder prestar o serviço, o cliente poderá escolher nova data ou restituição do valor pago. Nas relações de consumo à distância, fica preservado o direito de arrependimento de sete dias, conforme o art. 49 do CDC, com devolução dos valores nas hipóteses legais. O início da sessão não implica renúncia a direitos.
+
+4. Confidencialidade e IA
+Ambas as partes devem preservar informações não públicas recebidas. Use situações fictícias e não envie históricos, documentos, senhas, contatos de terceiros ou dados sensíveis. A demonstração usa exemplos fictícios. A ficha não é enviada automaticamente a serviços de IA. Uso de dados reais em IA, gravação ou divulgação de caso exige avaliação e acordo prévio específico. O cliente revisa as respostas antes de usá-las e pode adaptar os materiais recebidos para sua operação.
+
+5. Registro
+As partes admitem o aceite eletrônico como meio de registrar o acordo. É possível revisar antes de confirmar e conservar a cópia com versão, dados e horário. O registro não é uma assinatura qualificada nem altera unilateralmente acordos anteriores. Em caso de divergência, solicite correção antes do aceite.
+
+AVISO DE PRIVACIDADE
+O prestador identificado acima controla os dados da ficha. Nome, telefone, e-mail, empresa, função, respostas, histórico de aceite e plano servem à preparação, execução e documentação da consultoria. Usamos dados necessários ao contrato ou a providências solicitadas pelo titular, obrigações legais e exercício regular de direitos quando aplicáveis. Faturamento é opcional e serve para dimensionar recomendações. Dados empresariais também serão tratados como confidenciais.
+
+Usamos cookie necessário de sessão por uma hora. O acesso é restrito ao contratante e à Stein, com prestadores técnicos conforme informado abaixo e comunicações legalmente exigidas. O aviso por e-mail ao consultor contém apenas referência da ficha e endereço do painel.
+Operadores, hospedagem e localização • {PROCESSORS}
+Prazos de guarda e descarte • {RETENTION}
+
+Pelo contato acima é possível solicitar confirmação, acesso, correção, informações sobre compartilhamento, anonimização, bloqueio, eliminação, portabilidade e outros direitos do art. 18 da LGPD, conforme aplicáveis. O convite para uma revisão paga é opcional, depende de autorização separada e pode ser revogado gratuitamente pelo mesmo canal. É possível não autorizar sem prejuízo da sessão. Também é possível recorrer à ANPD e aos órgãos de defesa do consumidor.
