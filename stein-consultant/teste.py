@@ -2,6 +2,7 @@ import os
 if __name__ != '__main__':
     raise SystemExit('Execute python teste.py em processo isolado')
 os.environ['DEMO'] = '1'
+os.environ['STEIN_TEST']='1'
 from app import app, admin, origin
 from fastapi.testclient import TestClient
 
@@ -23,7 +24,7 @@ for w, x, email in [(c, i, 'a@example.org'), (o, j, 'b@example.org')]:
 v = post(c, 'view', id=j['id']).json()
 assert v['id'] == i['id'] and post(o, 'list').status_code == 403
 fields = {k: t[0] if type(t) == list else 'teste' for title, qs in v['schema'] for k, l, t, r in qs}
-s = dict(fields=fields, version=v['version'], notice=True, accept=False)
+s = dict(id=i['id'], rev=0,fields=fields, version=v['version'], notice=True, accept=False)
 assert post(c, 'submit', **s).status_code == 400
 s['accept'] = True
 assert post(c, 'submit', **s).is_success
@@ -44,6 +45,7 @@ assert simulation('login', admin=True, key=admin).status_code == 403
 assert simulation('login', email='demo@example.org', key=sample['key']).is_success
 assert simulation('view').json()['id'] == sample['id']
 assert simulation('list').status_code == 403
+s['id']=sample['id']
 assert simulation('submit', **s).is_success
 assert simulation('logout').is_success
 assert simulation('view').status_code == 401

@@ -4,7 +4,7 @@ Contato para suporte, cancelamento e privacidade • {CONTACT}
 Contratante • Pessoa identificada na ficha ou empresa que ela declara ter poderes para representar. O e-mail do convite, as respostas e as condições específicas integram este registro.
 
 1. Serviço
-Uma sessão remota de 60 minutos. Reservamos 30 minutos para perguntas e diagnóstico e 30 para orientação prática. A entrega inclui uma recomendação aplicada ao atendimento, um roteiro ou prompt quando pertinente e um plano para o cliente executar em 30 dias. O plano será registrado ao final da sessão ou em prazo acordado por escrito. Implantação, acesso a contas, integrações, licenças e suporte continuado dependem de nova contratação. Resultados dependem da operação e da execução, sem garantia de economia ou vendas.
+Uma sessão na modalidade indicada nas condições específicas, de 60 minutos. Reservamos 30 minutos para perguntas e diagnóstico e 30 para orientação prática. A entrega inclui uma recomendação aplicada ao atendimento, um roteiro ou prompt quando pertinente e um plano para o cliente executar em 30 dias. O plano será registrado ao final da sessão ou em prazo acordado por escrito. Implantação, acesso a contas, integrações, licenças e suporte continuado dependem de nova contratação. Resultados dependem da operação e da execução, sem garantia de economia ou vendas.
 
 2. Pagamento e tempo adicional
 Valem as condições da sessão abaixo. Qualquer prorrogação exige aprovação expressa de duração, preço total e forma de pagamento antes do início do período extra. Sem aprovação, a sessão termina no horário previsto. O retorno após 30 dias é opcional e pago pelo preço então informado e aceito em nova contratação. Não há renovação ou cobrança automática.
@@ -20,6 +20,8 @@ As partes admitem o aceite eletrônico como meio de registrar o acordo. É poss�
 
 AVISO DE PRIVACIDADE
 O prestador identificado acima controla os dados da ficha. Nome, telefone, e-mail, empresa, função, respostas, histórico de aceite e plano servem à preparação, execução e documentação da consultoria. Usamos dados necessários ao contrato ou a providências solicitadas pelo titular, obrigações legais e exercício regular de direitos quando aplicáveis. Faturamento é opcional e serve para dimensionar recomendações. Dados empresariais também serão tratados como confidenciais.
+
+O portal salva automaticamente um rascunho cifrado da ficha no servidor enquanto você digita. Ao voltar com seu convite, retome o preenchimento. O aceite só é registrado na confirmação final, quando o rascunho é removido. O consultor pode registrar observações de acompanhamento para orientar o plano.
 
 Usamos cookie necessário de sessão por uma hora. O acesso é restrito ao contratante e à Stein, com prestadores técnicos conforme informado abaixo e comunicações legalmente exigidas. O aviso por e-mail ao consultor contém apenas referência da ficha e endereço do painel.
 Operadores, hospedagem e localização • {PROCESSORS}
