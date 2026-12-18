@@ -1,0 +1,173 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stein Consultant | Stein Technology</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6f2;color:#163337;margin:0;font:16px/1.5 system-ui}header{background:#0a3336;color:white;padding:20px 5%;display:flex;align-items:center;gap:15px}b{letter-spacing:2px}header span{color:#a6e0ce;font-size:14px}main{max-width:790px;margin:35px auto;padding:0 16px}section{background:white;padding:clamp(18px,4vw,38px);border:1px solid #dbe5dd;border-radius:18px;margin:15px 0}h1{font-size:clamp(23px,4vw,32px);line-height:1.15;margin:12px 0 18px}h2{font-size:20px}p,small{color:#446164}label{display:block;font-weight:550;margin:17px 0}input,select,textarea,button{font:inherit;max-width:100%;padding:12px;border-radius:8px;border:1px solid #aac3be}input,textarea,select{display:block;width:100%;background:#fbfdfb;margin-top:6px;color:inherit}input[type=checkbox]{display:inline;width:20px;height:20px;vertical-align:middle}button{background:#006b5d;color:white;cursor:pointer;font-weight:600;margin:5px 6px 5px 0;border:0}button.alt,aside{background:#def1e9;color:#155749}aside{padding:14px;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}progress{accent-color:#087963;width:100%}#alert{position:sticky;top:0;background:#fff1cb;color:#853812;white-space:pre-wrap;overflow-wrap:anywhere}#alert:not(:empty){padding:14px}#exit{margin-left:auto}summary{cursor:pointer;font-weight:bold}article{padding:12px 0;border-bottom:1px solid #cadcd5;overflow-wrap:anywhere} @media print{button,header,#alert{display:none}section{padding:0;border:0}body{font-size:11pt}main{margin:0}}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px}.pair label{margin:0;min-width:0}button:disabled{opacity:.55;cursor:default}#balance{display:block;margin-bottom:6px}#code aside{margin-bottom:18px}</style>
+<header><b>STEIN</b><span>Stein Consultant</span><button id="exit" hidden class="alt">Sair</button></header><div id="alert" role="alert"></div><main id="main"></main>
+<script>
+const sandbox=false;
+const offline=location.protocol==='file:',admin=location.pathname==='/admin',main=document.querySelector('main'),err=document.querySelector('#alert'),exit=document.querySelector('#exit');
+const demoData=null;
+const e=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const btn=(id,title,alt=false)=>'<button type="button" id="'+id+'" class="'+(alt?'alt':'')+'">'+title+'</button>';
+const on=(id,fn)=>document.getElementById(id).onclick=fn;
+const page=html=>{err.textContent='';main.innerHTML=((sandbox||offline)?'<aside>Demonstração local. Use dados fictícios. Sem envio de e-mail.</aside>':'')+'<section>'+html+'</section>';scrollTo(0,0)};
+let simulating=false;
+async function api(a,d={}){err.textContent='';let r=await fetch('/api/'+a,{method:'POST',headers:{'Content-Type':'application/json',...(simulating?{'X-Stein-Demo':'client'}:{})},body:JSON.stringify(d)});let x=await r.json();if(!r.ok){err.textContent=x.detail||'Erro';throw Error(x.detail)}return x}
+window.addEventListener('unhandledrejection',()=>{if(!err.textContent)err.textContent='Verifique a conexão e confira o painel antes de repetir.'})
+exit.onclick=async()=>{
+  if(simulating){
+    try{await api('logout')}finally{
+      simulating=false;exit.textContent='Sair';fields={};marks={};step=0;
+      await list();
+    }
+  }else{await api('logout');sessionStorage.removeItem('stein:model');location.reload()}
+};
+const plan='Objetivo e responsável por função\n\nDias 1 a 7 • Medir volume, minutos por atendimento e taxa de correção em casos comparáveis.\n\nDias 8 a 14 • Testar respostas com revisão humana e registrar falhas.\n\nDias 15 a 21 • Rever exceções, corrigir regras e testar de novo.\n\nDias 22 a 30 • Comparar resultados e decidir se mantém, ajusta ou interrompe.\n\nParar se houver promessa sem autorização, exposição de dados ou falha no repasse humano. Voltar ao atendimento manual.\n\nRetorno opcional mediante orçamento e novo aceite.';
+function login(){page('<h1>'+(admin?'Painel do consultor':'Seu atendimento')+'</h1><p>'+(admin?'Acesso restrito à Stein.':'Use o e-mail do convite e a chave que recebeu da Stein.')+'</p><form>'+(admin?'':'<label>E-mail<input required type=email name=email></label>')+'<label>Chave de acesso<input name=key type=password required></label><button>Entrar</button></form>');document.querySelector('form').onsubmit=async ev=>{ev.preventDefault();await api('login',{...Object.fromEntries(new FormData(ev.target)),admin});exit.hidden=false;admin?list():view()}}
+const $ = id => document.getElementById(id);
+const brl = cents => (cents / 100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function cents(value) {
+  const match = /^(\d{1,8})(?:[,.](\d{1,2}))?$/.exec(value.trim());
+  if (!match) return null;
+  return Number(match[1])*100 + Number((match[2] || '').padEnd(2,'0'));
+}
+function proposal(day, time, price, deposit, mode) {
+  const total=cents(price), paid=cents(deposit);
+  if (!day || !time || !total || paid===null || paid>total) return null;
+  const start=new Date(day+'T'+time+':00-03:00');
+  if (!Number.isFinite(start.getTime())) return null;
+  const end=new Date(start.getTime()+3600000);
+  const fmt={timeZone:'America/Sao_Paulo'};
+  const date=d=>d.toLocaleDateString('pt-BR',fmt);
+  const hour=d=>d.toLocaleTimeString('pt-BR',{...fmt,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const until=(date(start)===date(end)?'':date(end)+' às ')+hour(end);
+  const receipt=paid?' Sinal recebido de '+brl(paid)+'.':'';
+  const balance=total-paid;
+  const due=balance?' Saldo de '+brl(balance)+' ao término.':' Sessão quitada.';
+  return {balance,text:date(start)+' às '+hour(start)+' até '+until+
+    ' (Brasília) • '+mode+' • 60 minutos. Total de '+brl(total)+'.'+receipt+due+
+    ' Tempo extra somente com duração e valor aprovados por escrito antes de continuar. Pagamento do adicional ao término.'};
+}
+const sample={
+  name:'Pessoa de teste',phone:'(00) 00000-0000',company:'Loja de demonstração',
+  business:'Venda de kits para empresas',size:'5',role:'Gerência',duties:'Organizar pedidos e atendimento',
+  decision:'Eu decido',people:'Supervisão de atendimento',owner:'Gerência',
+  volume:'2 pessoas, 40 conversas por dia',tools:'Chat e mensagens',
+  claude:'Em outra aba, copiando e colando',pain:'Repetir perguntas atrasa a fila.',
+  case:'Quanto custa a entrega? Para consultar, qual é o bairro?',rules:'Tabela vigente. Descontos exigem aprovação.',
+  expectation:'Criar um roteiro de triagem',goal:'Reduzir tempo sem perder qualidade',
+  base:'De 8 para 6 minutos por atendimento',authority:'Sim, represento a empresa'
+};
+async function simulate(){
+  $('tryDemo').disabled=true;
+  try {
+    const email='teste-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16)+'@example.org';
+    const invite=await api('invite',{email,deal:'Simulação de consultoria • 60 minutos, sem cobrança.'});
+    simulating=true;
+    await api('login',{email,key:invite.key,admin:false});
+    data=await api('view');
+    fields={...sample};step=0;marks={};
+    exit.textContent='Voltar ao painel';
+    form();
+  } catch(error) {
+    simulating=false;
+    if ($('tryDemo')) $('tryDemo').disabled=false;
+    throw error;
+  }
+}
+function invitation(){
+  return `<h1>Consultorias</h1>
+    ${sandbox?btn('tryDemo','Testar como cliente')+'<p>Abre uma ficha fictícia já preenchida. Nenhuma cobrança ou mensagem.</p>':''}
+    <details open><summary>Novo convite</summary>
+    <form id="inviteForm">
+    <label>E-mail do cliente<input id="mail" type="email" required></label>
+    <div class="pair">
+      <label>Data<input type="date" id="day" required></label>
+      <label>Hora de Brasília<input type="time" id="hour" required></label>
+      <label>Preço (R$)<input id="price" inputmode="decimal" placeholder="0,00" required></label>
+      <label>Sinal recebido (R$)<input id="paid" inputmode="decimal" value="0" required></label>
+    </div>
+    <label>Modalidade<select id="mode"><option>Videochamada</option><option>Presencial</option><option>Telefone</option></select></label>
+    <label><input id="remember" type="checkbox"> Reutilizar preço e modalidade nesta aba</label>
+    <aside aria-live="polite"><strong id="balance"></strong><div id="summary"></div></aside>
+    <label>Observação opcional<input id="note" maxlength="600"></label>
+    <button id="create">Gerar convite por 7 dias</button></form></details>`;
+}
+function setupInvitation(){
+  if(sandbox) on('tryDemo',simulate);
+  const f=$('inviteForm');
+  const pref=sessionStorage.getItem('stein:model');
+  if(pref){
+    const {price,mode}=JSON.parse(pref);
+    $('price').value=price;$('mode').value=mode;$('remember').checked=true;
+  }
+  function update(){
+    const p=proposal($('day').value,$('hour').value,$('price').value,$('paid').value,$('mode').value);
+    $('balance').textContent=p?'Saldo ao término • '+brl(p.balance):'Sessão de 60 minutos';
+    $('summary').textContent=p?p.text:'Escolha data e hora. Informe preço positivo e sinal entre zero e o preço.';
+    $('create').disabled=!p;
+    return p;
+  }
+  f.oninput=update;
+  update();
+  f.onsubmit=async event=>{
+    event.preventDefault();
+    const p=update();
+    if(!p || f.dataset.busy) return;
+    f.dataset.busy='1';$('create').disabled=true;
+    const note=$('note').value.trim();
+    const deal=p.text+(note?'\n'+note:'');
+    try {
+      if($('remember').checked)sessionStorage.setItem('stein:model',JSON.stringify({price:$('price').value,mode:$('mode').value}));
+      else sessionStorage.removeItem('stein:model');
+      const {key}=await api('invite',{email:$('mail').value.trim(),deal});
+      show(key,deal);
+      f.reset();
+      if(sessionStorage.getItem('stein:model'))setupInvitation();
+      f.parentElement.open=false;
+      await refreshRows();
+    }finally{
+      delete f.dataset.busy;
+      if($('inviteForm')===f)update();
+    }
+  };
+}
+function show(key,deal=''){
+  const message='Olá! Seu convite para a consultoria da Stein vale por 7 dias. '+
+    (deal?deal+'\n':'')+'Acesse '+location.origin+' com o e-mail cadastrado. A chave será enviada separadamente.';
+  $('code').innerHTML='<aside><strong>Convite pronto</strong><pre>'+e(message)+'</pre>'+
+    btn('copyText','Copiar mensagem')+'<p>Envie a chave em canal privado separado. Ela só aparece agora.</p><pre>'+
+    e(key)+'</pre>'+btn('copyKey','Copiar chave',true)+btn('hideKey','Fechar',true)+'</aside>';
+  for(const [id,text] of [['copyText',message],['copyKey',key]]){
+    on(id,async()=>{
+      try {await navigator.clipboard.writeText(text);$(id).textContent='Copiado';}
+      catch {err.textContent='Selecione o texto e copie manualmente.';}
+    });
+  }
+  on('hideKey',()=>{$('code').replaceChildren()});
+  scrollTo(0,0);
+}
+async function list(){
+  page('<div id="code"></div>'+invitation()+'<h2>Convites e respostas</h2><div id="rows"></div>');
+  setupInvitation();
+  await refreshRows();
+}
+async function refreshRows(){
+  const target=$('rows');
+  const rows=await api('list');
+  if($('rows')!==target)return;
+  target.innerHTML=rows.map(x=>'<article>'+e(x.email)+'<br><small>Aviso por e-mail • '+e(x.status)+' / acesso até '+new Date(x.expires*1000).toLocaleDateString('pt-BR')+(x.plan?' / plano liberado':'')+'</small><br>'+btn(x.id,'Abrir')+btn('r'+x.id,'Trocar chave',true)+btn('d'+x.id,'Excluir',true)+'</article>').join('');
+for(let {id} of rows){on(id,()=>view(id));on('r'+id,async()=>{if(confirm('Revogar a chave anterior e liberar por 7 dias?'))show((await api('renew',{id})).key)});on('d'+id,async()=>{if(confirm('Excluir ficha, aceite e plano? Verifique obrigações de guarda antes.')){await api('remove',{id});list()}})}}
+let data={},fields={},step=0,marks={};
+const recap=()=>data.schema.map(([s,qs])=>'<h2>'+e(s)+'</h2>'+qs.map(([k,l])=>'<article><strong>'+e(l)+'</strong><br>'+e(fields[k]||'Não informado')+'</article>').join('')).join('');
+const term=()=>'<h2>Termo e privacidade • '+e(data.version)+'</h2><pre>'+e(data.terms)+'</pre>';
+async function view(id){data=offline?demoData:await api('view',{id});let a=data.answers;fields=a?.fields||{};const consultant=admin&&!simulating;if(!consultant&&!a)return form();
+page((consultant?btn('back','Voltar',true):'')+'<h1>'+(a?'Ficha recebida':'Aguardando o cliente')+'</h1>'+e(data.email)+(a?'<p>Protocolo '+e(id||data.id)+' • '+e(a.accepted_at_utc)+'<br>Termo aceito e aviso lido. Convite para retorno '+(a.invite_return?'autorizado':'não autorizado')+'.</p>'+btn('print','Imprimir ou salvar cópia')+(data.plan?'<aside><strong>Plano liberado</strong><pre>'+e(data.plan)+'</pre></aside>':'')+recap():'')+term()+(consultant&&a?'<h2>Área interna</h2>'+btn('retry','Reenviar aviso com falha',true)+'<label>Plano para o cliente<textarea id=plan rows=16>'+e(data.plan||plan)+'</textarea></label>'+btn('publish','Revisar e liberar plano'):''))
+if(a)on('print',()=>print());if(consultant){on('back',list);if(a){on('publish',async()=>{if(confirm('Liberar esta versão ao cliente?')){await api('publish',{id,plan:document.querySelector('#plan').value,approved:true});view(id)}});on('retry',async()=>{await api('retry',{id});list()})}}}
+function form(){let [title,qs]=data.schema[step]||['Revisão e aceite',null];
+page('<small>ETAPA '+(step+1)+' DE 5</small><progress value="'+(step+1)+'" max=5></progress><h1>'+e(title)+'</h1><aside>'+e(data.deal)+'</aside><p>'+e(data.email)+' • Use exemplos fictícios, sem dados de terceiros. Campos com * são obrigatórios. Se não souber uma medida, escreva “não sei”.</p>'+(qs?'<details><summary>Consultar termo e privacidade antes de preencher</summary>'+term()+'</details>':'<p>Confira suas respostas. Use Voltar para corrigir antes de enviar.</p>'+recap()+term())+'<form>'+(qs?qs.map(([k,l,t,r])=>{let attr=' name="'+k+'" '+(r?'required':'');let val=e(fields[k]);return '<label>'+e(l)+(r?' *':'')+(Array.isArray(t)?'<select'+attr+'><option value="">Escolha</option>'+t.map(v=>'<option '+(fields[k]===v?'selected':'')+'>'+e(v)+'</option>').join('')+'</select>':t==='textarea'?'<textarea rows=3 maxlength=1200'+attr+'>'+val+'</textarea>':'<input maxlength=240 type="'+t+'"'+attr+' value="'+val+'">')+'</label>'}).join(''):['Aceito os termos e as condições de pagamento desta sessão. *','Li o aviso de privacidade. *','Quero receber um convite para nova consulta paga em 30 dias, sem contratação automática.'].map((l,i)=>'<label><input type=checkbox name=c'+i+' '+(i<2?'required':'')+' '+(marks[i]?'checked':'')+'> '+l+'</label>').join(''))+(step?btn('prev','Voltar',true):'')+'<button>'+(qs?'Continuar':offline?'Simular conclusão':'Confirmar e enviar')+'</button></form>');
+let f=document.querySelector('form');function save(){if(qs)Object.assign(fields,Object.fromEntries(new FormData(f)));else marks=[0,1,2].map(i=>f.elements['c'+i].checked)}
+if(step)on('prev',()=>{save();step--;form()});f.onsubmit=async ev=>{ev.preventDefault();save();if(qs){if(step===3&&!fields.authority.startsWith('Sim')){err.textContent='Solicite à Stein um convite para quem pode contratar.';return}step++;form();return}
+if(offline){page('<h1>Prévia concluída</h1><aside>Nenhum dado foi enviado ou salvo. Esta simulação não registra aceite.</aside>'+btn('print','Imprimir simulação')+recap()+term());on('print',()=>print());return}
+await api('submit',{fields,accept:marks[0],notice:marks[1],invite_return:marks[2],version:data.version});view()}}
+offline?view():login()
+</script></html>
